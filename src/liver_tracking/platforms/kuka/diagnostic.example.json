@@ -1,0 +1,12 @@
+{
+  "_comment": "READ-ONLY live diagnostic (liver_tracking.platforms.kuka.live_diagnostic). Copy to a new file and fill every null from the workstation inspection and point registration_report at the liver-fit-camera-base or liver-fit-handeye output JSON (its mode decides absolute vs displacement-only). Not an execution configuration.",
+  "target_topic": "/liver_tracking/target",
+  "camera_frame": "left_optical",
+  "base_frame": null,
+  "flange_frame": null,
+  "registration_report": null,
+  "max_initial_offset_m": null,
+  "settings": {"gain": null, "max_speed": null, "max_step": null, "max_lead": null, "max_age": null,
+               "max_pose_age": null, "future_tolerance": null, "min_confidence": null, "reacquire_samples": null,
+               "stability_radius": null, "mode": null, "jump_limit": null, "lower": null, "upper": null}
+}

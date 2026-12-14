@@ -1,0 +1,18 @@
+# Conventional ORB, optical flow, and keyframe tracking.
+features: {acceptance_sigma: conditional}   # rigid/tracker.Settings; otherwise the ORB defaults (left camera only)
+# acceptance_sigma conditional: the 4 mm acceptance limit applies to the target sigma on unique landmarks incl.
+# reference-depth error (rejects weakly supported estimates when conditional uncertainty exceeds the limit)
+runtime:
+  reference_frames: 25          # still stereo pairs averaged for the reference (~1.2 s at 20 Hz)
+  max_pair_skew_s: 0.0          # reference pairs: 0 = identical stamps (replay, AMBF); > 0 = nearest unused right image
+                                #   within this many s (only with evidence about the live cameras' stamps)
+  max_reference_interval_s: 0.2
+  max_reference_speed_px: 0.5   # liver image motion per frame during the capture (full-resolution px)
+  max_reference_drift_px: 2.0
+  pose_rate_hz: 10.0            # nominal pose update rate in Hz
+  lk_gap_reset_s: 0.5
+  detection_mask: full
+  auto_reference: true
+  target_source: config         # targets.pixels of the tracking config; "anatomical": five spread points
+  build_threads: 8              # threads for the one-off reference build (identical result; physical ~3.5 s on the ROS Python, was ~10 s)
+  coarse_surface_blur: false    # true builds in ~3 s but changes target displacements by 0.2-3 mm median

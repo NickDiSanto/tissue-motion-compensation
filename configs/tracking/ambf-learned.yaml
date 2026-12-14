@@ -1,0 +1,28 @@
+# AMBF rendered stereo profile. Runtime settings are independent of transport.
+# CLAHE and a lower detector threshold provide learned support on low-texture renders.
+features:
+  detector: sift
+  clahe: true
+  acceptance_sigma: conditional
+  direct: false
+  keyframes: 0
+runtime:
+  reference_frames: 25
+  max_pair_skew_s: 0.0
+  max_reference_interval_s: 0.5
+  max_reference_speed_px: 0.5
+  max_reference_drift_px: 2.0
+  pose_rate_hz: 10.0
+  lk_gap_reset_s: 0.5
+  detection_mask: full
+  auto_reference: true
+  target_source: anatomical
+  build_threads: 8
+  coarse_surface_blur: false
+learned:
+  enabled: true
+  mode: every_pose
+  matcher: aliked+lightglue
+  max_inference_s: 0.5
+  matcher_input: prepared
+  detection_threshold: 0.05

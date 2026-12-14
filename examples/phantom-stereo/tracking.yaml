@@ -1,0 +1,22 @@
+# Original liver_moving stereo, colour mask, and rectified full-resolution target pixels.
+stereo:
+  min_disparity: 16
+  num_disparities: 48
+  block_size: 13
+  presmooth_sigma: 1.5
+liver_mask:
+  hsv_hue:
+  - 115
+  - 179
+  min_saturation: 25
+  min_value: 25
+  open_kernel_px: 9
+  close_kernel_px: 25
+targets:
+  pixels:
+    tool_1:
+    - 449
+    - 550
+    tool_2:
+    - 900
+    - 560

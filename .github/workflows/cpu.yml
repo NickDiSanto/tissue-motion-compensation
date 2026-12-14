@@ -1,0 +1,64 @@
+name: CPU quality checks
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  cpu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: "2"
+      OMP_NUM_THREADS: "2"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install and build
+        run: |
+          python -m pip install '.[dev]'
+          python -m build --wheel
+      - name: Check Python syntax and name binding
+        run: ruff check src evaluation integrations ros2 tests
+      - name: Run CPU tests
+        run: |
+          python -c 'import cv2, pytest; cv2.setNumThreads(4); raise SystemExit(pytest.main(["-q"]))'
+      - name: Install and verify the wheel in a separate CPU environment
+        run: |
+          python -m venv "$RUNNER_TEMP/liver-wheel-env"
+          source "$RUNNER_TEMP/liver-wheel-env/bin/activate"
+          python -m pip install "$GITHUB_WORKSPACE"/dist/*.whl
+          cd "$RUNNER_TEMP"
+          python - <<'PY'
+          import importlib.metadata
+          import sys
+
+          entry_points = importlib.metadata.distribution("liver-tracking").entry_points
+          assert len(entry_points) == 7
+          for entry in entry_points:
+              assert callable(entry.load()), entry
+          optional = {"torch", "lightglue", "rclpy", "cv_bridge", "ambf_client"}
+          assert not optional.intersection(sys.modules)
+          PY
+          liver-demo --out-dir "$RUNNER_TEMP/liver-demo"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          path = Path(os.environ["RUNNER_TEMP"]) / "liver-demo" / "events.jsonl"
+          assert path.with_name("tracking.png").stat().st_size > 0
+          rows = [json.loads(line) for line in path.read_text().splitlines()]
+          poses = [row for row in rows if row["kind"] == "pose"]
+          accepted = {row["frame"] for row in poses if row["valid"]}
+          assert len(poses) == 16 and len(accepted) == 13
+          assert {row["frame"] for row in poses if not row["valid"]} == {12, 13, 14}
+          assert 15 in accepted
+          assert len({row["reference_id"] for row in poses}) == 1
+          PY

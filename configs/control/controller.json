@@ -1,0 +1,32 @@
+{
+  "arm": "psm1",
+  "liver_object": "Liver",
+  "camera_parent": "CameraFrame",
+  "target_topic": "/liver_tracking/target",
+  "mode": "stabilized",
+  "control_hz": 100.0,
+  "target_hz_ground_truth": 3.7,
+  "gain": 6.0,
+  "max_speed": 0.003,
+  "max_step": 3e-05,
+  "max_lead": 0.0002,
+  "max_age": 0.75,
+  "max_pose_age": 0.1,
+  "min_confidence": 0.8,
+  "reacquire_samples": 3,
+  "stability_radius": 0.002,
+  "jump_limit": 0.015,
+  "workspace_radius_about_start_m": 0.04,
+  "max_allowed_tracking_error_m": 0.04,
+  "offset_mode": "preserve_initial",
+  "fixed_offset_base_m": [
+    0.0,
+    0.0,
+    0.005
+  ],
+  "camera_pose_reference": "parent",
+  "camera_transform_max_age_s": 0.5,
+  "calibration_confirmed": false,
+  "world_from_left_optical": null,
+  "max_initial_offset_m": 0.05
+}

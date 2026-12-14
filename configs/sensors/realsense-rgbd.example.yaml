@@ -1,0 +1,35 @@
+# Fill camera-specific paths and select anatomical targets on the actual reference.
+reference_source: geometry
+liver_mask:
+  hsv_hue:
+  - 165
+  - 12
+  min_saturation: 45
+  min_value: 30
+  open_kernel_px: 9
+  close_kernel_px: 25
+reference_geometry:
+  min_mask_coverage: 0.85
+  max_reprojection_rms_px: 0.5
+  max_depth_step_m: 0.005
+rgbd_capture:
+  num_frames: 15
+  min_span_s: 0.5
+  max_step_motion_px: 0.5
+  max_drift_px: 2.0
+  max_liver_depth_change_m: 0.002
+  min_frame_valid_fraction: 0.8
+  max_spread_m: 0.002
+  max_spread_fraction: 0.01
+  depth_range_m:
+  - 0.15
+  - 1.5
+  max_unstable_fraction: 0.15
+  max_band_m: 0.1
+  max_band_outlier_fraction: 0.2
+targets:
+  depth_window_px: 31
+  demo_patch_mm: 15
+  pixels: {}
+  points_m: {}
+calibration: REPLACE_WITH_CAMERA_CALIBRATION.yaml

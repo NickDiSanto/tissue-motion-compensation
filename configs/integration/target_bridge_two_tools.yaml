@@ -1,0 +1,15 @@
+# Two instruments: configs/integration/target_bridge.yaml with tool_2 enabled (one controller per arm).
+# Both names must be targets of the tracker (the tracking config's targets.pixels) or be anchored
+# through ~/anchor/<name> before arming. Semantics: configs/integration/target_bridge.yaml.
+# require_selection (launch argument require_selection:=true, recommended live): arming refused until BOTH were
+# selected on the current reference. Selector: targets default tool_1,tool_2.
+output_frame: left_optical
+max_age_s: 0.5
+
+targets:
+  - name: tool_1
+    topic: /liver_tracking/target
+    anchor_from_target: tool_1
+  - name: tool_2
+    topic: /liver_tracking/target_2
+    anchor_from_target: tool_2

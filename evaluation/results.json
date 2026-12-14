@@ -1,0 +1,589 @@
+{
+  "physical_stereo": {
+    "evidence": "archived recording replay",
+    "profile": "learned",
+    "cases": [
+      {
+        "label": "Stationary",
+        "valid": 67,
+        "attempts": 67,
+        "recording_id": "P01"
+      },
+      {
+        "label": "Hand translation and rotation",
+        "valid": 460,
+        "attempts": 460,
+        "recording_id": "P02"
+      },
+      {
+        "label": "Lateral translation",
+        "valid": 535,
+        "attempts": 535,
+        "recording_id": "P03"
+      },
+      {
+        "label": "Fast lateral",
+        "valid": 432,
+        "attempts": 432,
+        "recording_id": "P04"
+      },
+      {
+        "label": "Depth translation",
+        "valid": 457,
+        "attempts": 457,
+        "recording_id": "P05"
+      },
+      {
+        "label": "Fast depth",
+        "valid": 343,
+        "attempts": 348,
+        "recording_id": "P06"
+      },
+      {
+        "label": "Nearly stationary",
+        "valid": 569,
+        "attempts": 569,
+        "recording_id": "P07"
+      },
+      {
+        "label": "Rotation and holds",
+        "valid": 837,
+        "attempts": 840,
+        "recording_id": "P08"
+      },
+      {
+        "label": "Lateral motion with instruments",
+        "valid": 371,
+        "attempts": 371,
+        "recording_id": "P09"
+      },
+      {
+        "label": "Free motion with instruments",
+        "valid": 366,
+        "attempts": 366,
+        "recording_id": "P10"
+      }
+    ],
+    "metric": "accepted poses / post-reference attempts"
+  },
+  "ros_replay": {
+    "evidence": "archived ROS stereo replay across four recordings",
+    "valid_poses_hz_range": [
+      9.687598611549385,
+      10.306672657829703
+    ],
+    "median_stamp_to_publication_ms_range": [
+      62.44,
+      70.06
+    ],
+    "environment": "ROS 2 recorded stereo replay with the primary learned profile on the CUDA workstation",
+    "runs": [
+      {
+        "recording": "Fast depth",
+        "repeat": "r1",
+        "valid": 308,
+        "attempts": 313,
+        "valid_poses_hz": 9.687598611549385,
+        "median_ms": 69.015,
+        "p95_ms": 121.68299999999999
+      },
+      {
+        "recording": "Fast depth",
+        "repeat": "r2",
+        "valid": 309,
+        "attempts": 314,
+        "valid_poses_hz": 9.704455227172474,
+        "median_ms": 68.97,
+        "p95_ms": 117.554
+      },
+      {
+        "recording": "Fast depth",
+        "repeat": "r3",
+        "valid": 296,
+        "attempts": 298,
+        "valid_poses_hz": 9.790906073680718,
+        "median_ms": 66.09,
+        "p95_ms": 126.93750000000001
+      },
+      {
+        "recording": "Translation and rotation",
+        "repeat": "r1",
+        "valid": 427,
+        "attempts": 427,
+        "valid_poses_hz": 10.032499646742972,
+        "median_ms": 69.67,
+        "p95_ms": 79.313
+      },
+      {
+        "recording": "Translation and rotation",
+        "repeat": "r2",
+        "valid": 427,
+        "attempts": 427,
+        "valid_poses_hz": 10.020935757803864,
+        "median_ms": 69.38,
+        "p95_ms": 80.505
+      },
+      {
+        "recording": "Translation and rotation",
+        "repeat": "r3",
+        "valid": 405,
+        "attempts": 405,
+        "valid_poses_hz": 10.02381897578404,
+        "median_ms": 62.44,
+        "p95_ms": 76.36999999999999
+      },
+      {
+        "recording": "Rotation and holds",
+        "repeat": "r1",
+        "valid": 800,
+        "attempts": 802,
+        "valid_poses_hz": 10.22235869092398,
+        "median_ms": 69.19999999999999,
+        "p95_ms": 76.7345
+      },
+      {
+        "recording": "Rotation and holds",
+        "repeat": "r2",
+        "valid": 801,
+        "attempts": 803,
+        "valid_poses_hz": 10.23515263171362,
+        "median_ms": 70.06,
+        "p95_ms": 74.65
+      },
+      {
+        "recording": "Rotation and holds",
+        "repeat": "r3",
+        "valid": 792,
+        "attempts": 793,
+        "valid_poses_hz": 10.242929659173313,
+        "median_ms": 64.785,
+        "p95_ms": 74.9345
+      },
+      {
+        "recording": "Fast lateral",
+        "repeat": "r1",
+        "valid": 395,
+        "attempts": 395,
+        "valid_poses_hz": 10.2719190760487,
+        "median_ms": 70.04,
+        "p95_ms": 128.671
+      },
+      {
+        "recording": "Fast lateral",
+        "repeat": "r2",
+        "valid": 396,
+        "attempts": 396,
+        "valid_poses_hz": 10.284851325313753,
+        "median_ms": 69.18,
+        "p95_ms": 126.2575
+      },
+      {
+        "recording": "Fast lateral",
+        "repeat": "r3",
+        "valid": 368,
+        "attempts": 368,
+        "valid_poses_hz": 10.306672657829703,
+        "median_ms": 66.14,
+        "p95_ms": 116.31449999999995
+      }
+    ],
+    "p95_stamp_to_publication_ms_range": [
+      74.65,
+      128.671
+    ],
+    "aggregation": "min\u2013max across 12 replay runs; latency quantiles computed within each run"
+  },
+  "ambf": {
+    "evidence": "recomputed from saved poses and recorded simulator truth",
+    "metric": "P95 of the larger Euclidean 3D error at two simulator-truth anchors propagated by each accepted pose, and availability on the common post-reference frame set. Reference target-lifting error is excluded.",
+    "cases": [
+      {
+        "label": "Run 002",
+        "shared_frames": 559,
+        "learned": {
+          "p95_mm": 2.48689883139252,
+          "availability": 0.962432915921288,
+          "median_mm": 0.7134352766700057,
+          "accepted_frames": 538
+        },
+        "conventional": {
+          "p95_mm": 4.592043920552198,
+          "availability": 0.8765652951699463,
+          "median_mm": 0.7744950266675084,
+          "accepted_frames": 490
+        },
+        "joint_acceptance_sensitivity": {
+          "frames": 469,
+          "conventional_p95_mm": 4.592043920552177,
+          "learned_p95_mm": 2.6526797303194307
+        },
+        "frame_interval_inclusive": [
+          25,
+          583
+        ]
+      },
+      {
+        "label": "Run 004",
+        "shared_frames": 558,
+        "learned": {
+          "p95_mm": 2.401406823379408,
+          "availability": 0.8369175627240143,
+          "median_mm": 0.6180153711327999,
+          "accepted_frames": 467
+        },
+        "conventional": {
+          "p95_mm": 4.452748749363541,
+          "availability": 0.9874551971326165,
+          "median_mm": 0.6553455085387235,
+          "accepted_frames": 551
+        },
+        "joint_acceptance_sensitivity": {
+          "frames": 467,
+          "conventional_p95_mm": 4.452748749363529,
+          "learned_p95_mm": 2.4014068233794026
+        },
+        "frame_interval_inclusive": [
+          25,
+          583
+        ]
+      }
+    ],
+    "comparison": "Whole profiles; one versus 25 reference pairs plus different matching and keyframe options."
+  },
+  "rotation": {
+    "evidence": "selected AMBF window from run 002",
+    "frames": 116,
+    "p95_worst_target_mm": {
+      "Learned": 0.7268218463168863,
+      "Conventional": 4.592043920552204
+    },
+    "final_truth_vertical_mm": [
+      0.036812717396701,
+      -10.373471095244076
+    ],
+    "frame_interval_inclusive": [
+      468,
+      583
+    ],
+    "time_interval_s_inclusive": [
+      42.036142592,
+      52.336216576
+    ]
+  },
+  "analytic": {
+    "evidence": "fresh analytic geometry and recovery run",
+    "accepted": 13,
+    "attempts": 16,
+    "p95_mm": 0.13196586941102278,
+    "blank_frames": [
+      12,
+      13,
+      14
+    ]
+  },
+  "raycast": {
+    "evidence": "re-scored archived independent synthetic renderer poses",
+    "metric": "target displacement P95",
+    "cases": [
+      {
+        "motion": "translation",
+        "p95_mm": 0.0360235070032226,
+        "attempts": 210,
+        "availability": 1.0
+      },
+      {
+        "motion": "rotation",
+        "p95_mm": 0.09038264244295546,
+        "attempts": 210,
+        "availability": 1.0
+      },
+      {
+        "motion": "combined",
+        "p95_mm": 0.05879190261306275,
+        "attempts": 174,
+        "availability": 1.0
+      }
+    ]
+  },
+  "recorded_rgbd": {
+    "evidence": "fresh conventional replay of Dec 8 RGB-D recordings with assumed factory calibration assignment",
+    "capture_coverage": 0.929761030353757,
+    "runtime_coverage": 0.9023623661240455,
+    "valid": 444,
+    "attempts": 444
+  },
+  "lab_rgbd": {
+    "evidence": "team-reported Dec 10 live measurements; original recordings pending",
+    "consistent_reference_depth_percent": 92,
+    "accepted_poses": 1042,
+    "pose_hz": 8.7,
+    "median_image_to_pose_receipt_ms": 91,
+    "target_publication_hz": 9.9,
+    "valid_target_percent": 87.6,
+    "valid_targets_older_than_500_ms": 0,
+    "max_inter_pose_gap_s": 4.54,
+    "limitations": "Tracking interruptions and target 1 reselected."
+  },
+  "controller": {
+    "evidence": "fresh 27-trial numerical replay, matched to the frozen archive",
+    "cases": [
+      {
+        "label": "Slow motion",
+        "trials": 3,
+        "stationary": {
+          "rms_mm": 4.931856818950875
+        },
+        "compensated": {
+          "rms_mm": 0.5016784668055285
+        }
+      },
+      {
+        "label": "Slow + dropout",
+        "trials": 3,
+        "stationary": {
+          "rms_mm": 4.931856818950875
+        },
+        "compensated": {
+          "rms_mm": 0.654289779353291
+        }
+      },
+      {
+        "label": "Fast + dropout",
+        "trials": 3,
+        "stationary": {
+          "rms_mm": 11.015538771958166
+        },
+        "compensated": {
+          "rms_mm": 6.122393984380125
+        }
+      }
+    ],
+    "trial_aggregates": [
+      {
+        "case": "slow_clean",
+        "seeds": [
+          7,
+          17,
+          27
+        ],
+        "compensated_rms_mean_mm": 0.5016784668055285,
+        "stationary_rms_mm": 4.931856818950875,
+        "completed_hold_mean_s": null,
+        "follow_fraction_mean": 0.9658475635152021,
+        "final_states": [
+          "FOLLOW"
+        ]
+      },
+      {
+        "case": "slow_dropout",
+        "seeds": [
+          7,
+          17,
+          27
+        ],
+        "compensated_rms_mean_mm": 0.654289779353291,
+        "stationary_rms_mm": 4.931856818950875,
+        "completed_hold_mean_s": 1.4000000000000004,
+        "follow_fraction_mean": 0.9075385256143274,
+        "final_states": [
+          "FOLLOW"
+        ]
+      },
+      {
+        "case": "original_dropout",
+        "seeds": [
+          7,
+          17,
+          27
+        ],
+        "compensated_rms_mean_mm": 6.122393984380125,
+        "stationary_rms_mm": 11.015538771958166,
+        "completed_hold_mean_s": 0.8972727272727273,
+        "follow_fraction_mean": 0.5805377111586961,
+        "final_states": [
+          "FOLLOW",
+          "HOLD"
+        ]
+      },
+      {
+        "case": "slow_late",
+        "seeds": [
+          7,
+          17,
+          27
+        ],
+        "compensated_rms_mean_mm": 4.931856818950875,
+        "stationary_rms_mm": 4.931856818950875,
+        "completed_hold_mean_s": null,
+        "follow_fraction_mean": 0.0,
+        "final_states": [
+          "HOLD"
+        ]
+      },
+      {
+        "case": "slow_quality",
+        "seeds": [
+          7,
+          17,
+          27
+        ],
+        "compensated_rms_mean_mm": 0.6677539996072125,
+        "stationary_rms_mm": 4.931856818950875,
+        "completed_hold_mean_s": 1.6199999999999992,
+        "follow_fraction_mean": 0.8983756768013328,
+        "final_states": [
+          "FOLLOW"
+        ]
+      },
+      {
+        "case": "slow_workspace",
+        "seeds": [
+          7,
+          17,
+          27
+        ],
+        "compensated_rms_mean_mm": 2.7991388941411173,
+        "stationary_rms_mm": 4.931856818950875,
+        "completed_hold_mean_s": null,
+        "follow_fraction_mean": 0.31486880466472306,
+        "final_states": [
+          "HOLD"
+        ]
+      },
+      {
+        "case": "slow_identity",
+        "seeds": [
+          7,
+          17,
+          27
+        ],
+        "compensated_rms_mean_mm": 2.7991388941411173,
+        "stationary_rms_mm": 4.931856818950875,
+        "completed_hold_mean_s": null,
+        "follow_fraction_mean": 0.31486880466472306,
+        "final_states": [
+          "FAULT"
+        ]
+      },
+      {
+        "case": "slow_local_motion",
+        "seeds": [
+          7,
+          17,
+          27
+        ],
+        "compensated_rms_mean_mm": 0.8784866132416652,
+        "stationary_rms_mm": 4.985434920609781,
+        "completed_hold_mean_s": null,
+        "follow_fraction_mean": 0.9658475635152021,
+        "final_states": [
+          "FOLLOW"
+        ]
+      },
+      {
+        "case": "original_continuous",
+        "seeds": [
+          7,
+          17,
+          27
+        ],
+        "compensated_rms_mean_mm": 5.307611742794998,
+        "stationary_rms_mm": 11.015538771958166,
+        "completed_hold_mean_s": 1.4000000000000004,
+        "follow_fraction_mean": 0.7259100642398287,
+        "final_states": [
+          "FOLLOW"
+        ]
+      }
+    ],
+    "slow_clean_rms_reduction": 0.8982779741541143,
+    "recorded_target_replay": {
+      "evidence": "archived controller team report; summary from ideal-servo replay",
+      "streams": 24,
+      "recordings": 12,
+      "gain_per_s": 6,
+      "speed_cap_mm_s": 3,
+      "original": {
+        "latched_fault_streams": 14,
+        "follow_fraction_mean": 0.633
+      },
+      "quarantine": {
+        "latched_fault_streams": 0,
+        "follow_fraction_mean": 0.718
+      },
+      "settle": {
+        "latched_fault_streams": 0,
+        "follow_fraction_mean": 0.792,
+        "streams_still_quarantined": 2
+      },
+      "speed_sweep": {
+        "speed_caps_mm_s": [
+          3,
+          6
+        ],
+        "median_rms_mm_rounded_in_source": [
+          13.7,
+          11.7
+        ],
+        "trials_per_policy": 144,
+        "evidence": "archived policy report"
+      },
+      "simulator_translation_proxy": {
+        "run": "003",
+        "speed_caps_mm_s": [
+          3,
+          6
+        ],
+        "rms_mm": [
+          0.64,
+          0.46
+        ],
+        "assumed_delay_ms": 100,
+        "follow_fraction": 0.998,
+        "evidence": "archived ideal-tracker replay; translation only"
+      }
+    }
+  },
+  "recorded_rgbd_ros_claim": {
+    "evidence": "reported in project summary; matching run and timing log not located",
+    "reported_poses": 443,
+    "reported_rate_hz": 7.9,
+    "reported_median_latency_ms": 115,
+    "limitation": "Latency endpoints, active profile and run denominator are unverified; excluded from plots."
+  },
+  "physical_integration": {
+    "evidence": "team-reported qualitative lab demonstration",
+    "observed": "Operator-triggered discrete repositioning of the bare KUKA end effector following phantom displacement.",
+    "limitations": "Independent physical accuracy, continuous autonomous following and exact as-run executor remain unverified."
+  },
+  "reproduction": {
+    "analytic": {
+      "inputs": "generated",
+      "entry": "evaluation.perception.analytic"
+    },
+    "raycast": {
+      "inputs": "trusted saved run bundles; renderer not included",
+      "entry": "evaluation.perception.synthetic_score"
+    },
+    "ambf": {
+      "inputs": "recordings, simulator truth settings, calibration and mesh",
+      "entry": "evaluation.perception.ambf_score"
+    },
+    "physical_stereo": {
+      "inputs": "recordings and stereo calibration",
+      "entry": "liver-track stereo"
+    },
+    "recorded_rgbd": {
+      "inputs": "recording and factory stream description",
+      "entry": "liver-rgbd evaluate"
+    },
+    "ros_replay": {
+      "inputs": "exported timing logs",
+      "entry": "evaluation.perception.session_report"
+    },
+    "controller": {
+      "inputs": "original scene description and mesh for 27 trials; generated dropout needs no private data",
+      "entry": "evaluation.controller.run_experiments / evaluation.controller.replay_diagnostics"
+    }
+  }
+}

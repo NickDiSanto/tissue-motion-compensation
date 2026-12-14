@@ -1,0 +1,24 @@
+# Match ALIKED + LightGlue features against the original reference at every pose update.
+# Combine learned and optical-flow correspondences in the same robust PnP solve.
+features:
+  acceptance_sigma: conditional   # the same 4 mm conditional target-sigma limit (max_target_sigma_mm default)
+  direct: false                   # no ORB reference matching
+  keyframes: 0                    # no derived keyframes: original-reference landmarks only
+runtime:
+  reference_frames: 25
+  max_pair_skew_s: 0.0
+  max_reference_interval_s: 0.2
+  max_reference_speed_px: 0.5
+  max_reference_drift_px: 2.0
+  pose_rate_hz: 10.0
+  lk_gap_reset_s: 0.5
+  detection_mask: full
+  auto_reference: true
+  target_source: config
+  build_threads: 8
+  coarse_surface_blur: false
+learned:
+  enabled: true
+  mode: every_pose                # ReferenceFlowTracker
+  matcher: aliked+lightglue
+  max_inference_s: 0.5            # a slower match is abandoned for that image, never used

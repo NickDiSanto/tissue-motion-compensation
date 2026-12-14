@@ -1,0 +1,35 @@
+# Fill from the actual recorded stream profiles and depth scale before running liver-rgbd.
+device: {name: "", serial: "", firmware: ""}      # informational
+
+depth_scale_m:            # metres per 16-bit depth unit
+
+# true only if the recorder saved depth already aligned to the colour stream (rs.align / aligned_depth_to_color):
+# then the depth section and colour_from_depth are not used.
+depth_aligned_to_colour: false
+
+colour:                   # "Intrinsic of "Color" / 640x480 / {...}" in rs-enumerate-devices -c
+  width:
+  height:
+  fx:
+  fy:
+  ppx:
+  ppy:
+  model: ""               # e.g. "Inverse Brown Conrady" (accepted only with all-zero coeffs) or "Brown Conrady"
+  coeffs: []              # 5 numbers, as printed
+
+depth:                    # "Intrinsic of "Depth" / 640x480 / {Z16}"
+  width:
+  height:
+  fx:
+  fy:
+  ppx:
+  ppy:
+  model: ""
+  coeffs: []
+
+colour_from_depth:        # "Extrinsic from "Depth" To "Color"" (direction matters): X_colour = R X_depth + t, metres
+  # R row by row as rs-enumerate-devices DISPLAYS the matrix. A flat list from the SDK API (rs2_extrinsics.rotation,
+  # pyrealsense2 get_extrinsics_to().rotation) is COLUMN-major: transpose it. R is close to identity on a D4xx, so
+  # a transposition is small but real; check reference_capture.png (red rims along the liver's left/right edges).
+  rotation: []            # 9 numbers
+  translation_m: []       # 3 numbers

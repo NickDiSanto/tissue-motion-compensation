@@ -1,0 +1,25 @@
+{
+  "base_frame": null,
+  "flange_frame": null,
+  "calibration_world_frame": null,
+  "calibration_camera_frame": null,
+  "color_optical_frame": null,
+  "target_frame": null,
+  "calibration_world_from_camera": {
+    "translation_m": null,
+    "quaternion_xyzw": null
+  },
+  "base_from_calibration_world": {
+    "translation_m": null,
+    "quaternion_xyzw": null
+  },
+  "calibration_camera_from_color_optical": {
+    "translation_m": null,
+    "quaternion_xyzw": null
+  },
+  "calibration_source": null,
+  "validation_summary": null,
+  "max_initial_offset_m": null,
+  "workspace_lower_m": null,
+  "workspace_upper_m": null
+}

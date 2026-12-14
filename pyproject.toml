@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "liver-tracking"
+version = "0.1.0.dev0"
+description = "Metric anatomical tracking with learned visual correspondence, rigid pose estimation, and bounded robotic feedback"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.21.5",
+    "opencv-python>=4.11,<5",
+    "PyYAML>=6",
+    "scipy>=1.8",
+]
+
+[project.optional-dependencies]
+learned = ["torch>=2.5"]
+evaluation = ["matplotlib>=3.5"]
+test = ["pytest>=7", "matplotlib>=3.5"]
+dev = ["pytest>=7", "matplotlib>=3.5", "ruff>=0.9,<1", "build>=1,<2"]
+
+[project.scripts]
+liver-track = "liver_tracking.cli.stereo:main"
+liver-demo = "liver_tracking.cli.demo:main"
+liver-rgbd = "liver_tracking.cli.rgbd:cli_main"
+
+liver-fit-handeye = "liver_tracking.platforms.kuka.handeye:main"
+liver-fit-camera-base = "liver_tracking.platforms.kuka.camera_base_fit:main"
+liver-kuka-diagnostic = "liver_tracking.platforms.kuka.live_diagnostic:main"
+liver-compose-registration = "liver_tracking.platforms.kuka.compose_registration:main"
+
+[tool.setuptools.package-data]
+"liver_tracking.platforms.kuka" = ["diagnostic.example.json"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "src"]
+addopts = "-p no:launch_testing -p no:launch_ros"
+
+
+[tool.ruff]
+target-version = "py310"
+
+[tool.ruff.lint]
+# Catch syntax and name-binding failures without reformatting the scientific code.
+select = ["F63", "F7", "F82"]

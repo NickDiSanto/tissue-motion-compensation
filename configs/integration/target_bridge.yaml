@@ -1,0 +1,26 @@
+# Perception -> controller target bridge (ros2 run liver_tracking_ros target_bridge; semantics in
+# src/liver_tracking/targeting/bridge.py). It publishes TARGET POSITIONS for the tool-targeting
+# controller (liver_target/v1 JSON on std_msgs/String), never robot commands.
+#
+# A target is defined once, here or through ~/anchor/<name>: its position at the moment the
+# bridge is ARMED (~/arm), in the rectified left camera frame (anchor_frame
+# stereo_rect_left_optical) or the unrectified one (left_optical: converted with R1 of the
+# tracking config's calibration). Alternatively anchor_from_target takes the selected
+# estimator's own published target of that name at arming (e.g. the tracking config's
+# targets.pixels), so no coordinates are needed.
+
+# ONE instrument: this file as is (tool_1 only; selector: targets:=tool_1). Never add a dummy second target.
+# require_selection: true (or the launch argument require_selection:=true): arming is refused until every
+# anchor_from_target target was SELECTED by the operator on the current reference (live sessions; replay tests
+# that use a tracking config's targets.pixels leave it false).
+output_frame: left_optical       # controller frame "left_optical" = unrectified left camera, OpenCV axes
+max_age_s: 0.5                   # estimates older than this on arrival are never forwarded (controller: 0.75 s)
+
+targets:
+  - name: tool_1
+    topic: /liver_tracking/target          # the controller's default input topic
+    anchor_from_target: tool_1             # or: anchor_m: [x, y, z] (+ anchor_frame)
+  # second instrument: its own topic (one controller instance per arm)
+  # - name: tool_2
+  #   topic: /liver_tracking/target_2
+  #   anchor_from_target: tool_2

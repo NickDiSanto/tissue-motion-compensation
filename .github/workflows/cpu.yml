@@ -25,7 +25,7 @@ jobs:
           python -m pip install '.[dev]'
           python -m build --wheel
       - name: Check Python syntax and name binding
-        run: ruff check src evaluation integrations ros2 tests
+        run: ruff check src evaluation ros2 tests
       - name: Run CPU tests
         run: |
           python -c 'import cv2, pytest; cv2.setNumThreads(4); raise SystemExit(pytest.main(["-q"]))'

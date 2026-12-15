@@ -1,74 +1,6 @@
-# Evaluation and reproducibility
+# Evaluation
 
-Start with the [CPU demo](#cpu-demo-and-analytic-geometry) or the [learned stereo workflow](#learned-stereo).
-The [result summary](../evaluation/results.json) keeps reported values,
-denominators, and evidence status together. The command paths under `inputs/`
-illustrate files you supply.
-
-| Research question | Evidence | How to reproduce |
-|---|---|---|
-| Does the implementation recover metric motion and recover after loss? | Generated stereo plane with known motion. Independently specified ray-cast translation, rotation, and combined motion. | Run the analytic fixture directly. Rescore ray-cast cases with original trusted run bundles. |
-| How do learned and conventional profiles trade accuracy for availability? | Saved poses and simulator ground truth from two AMBF runs. | Replay with original images, scene geometry and calibration, or rescore original trusted poses. |
-| Does tracking work on real phantom images? | Ten archived learned stereo replays and a reproduced conventional RGB-D recording. | Use the [companion stereo sample](../examples/phantom-stereo/README.md) or compatible calibrated recordings. |
-| What pose rate and latency were observed? | Archived stereo ROS replay timing and team-reported live RGB-D timing. | Analyze exported logs. The original live session logs are pending. |
-| How does supervision affect following and dropout recovery? | Numerical plant trials and archived ideal-servo replay of recorded targets. | The generated dropout case runs locally. The 27 trials need the original scene and mesh. |
-| What did the physical robot demonstrate? | Team-reported discrete KUKA movement after phantom displacement. | Qualitative evidence. As-run deployment details and independent robot accuracy remain unresolved. |
-
-## Synthetic geometry and recovery
-
-![Generated stereo plane with metric reference and estimated target paths](../assets/figures/synthetic-geometry.png)
-
-The deterministic plane fixture provides known stereo homographies, baseline,
-depth and motion. Five still pairs build the original reference. The
-conventional CPU profile accepts **13/16** pose attempts, rejects the three
-blank frames (12–14), and resumes on frame 15 without changing reference.
-The **0.132 mm** P95 is the 95th percentile over accepted target errors
-conditional on the estimated reference anchors.
-
-The independent ray-cast benchmark uses separately specified surface geometry
-and camera motion. Target-displacement P95 was **0.036 mm** for translation,
-**0.090 mm** for rotation, and **0.059 mm** for combined motion. These values
-were recomputed from saved poses. They quantify error against synthetic truth.
-
-## AMBF ground-truth scoring
-
-![Conventional and learned AMBF tracking profiles compared by P95 and shared-window availability](../assets/figures/ambf.png)
-
-The shared score set starts after the latest reference across variants and
-excludes unrecorded pairs. A missing valid pose on an included frame counts
-against availability. To isolate pose error, the scorer applies each accepted
-estimated pose to two reference vertices from the simulator's mesh. It compares
-those propagated points with their true 3D positions in rectified left-camera
-coordinates and takes the larger of the two Euclidean errors per frame. This
-metric excludes error from reconstructing or lifting the reference targets.
-Each profile's median and P95 use its own accepted frames. Conventional availability
-on run 002 was **87.7%** on the shared set and **88.2%** on its own replay set.
-
-| Run | Shared frames | Conventional median / P95 | Learned median / P95 | Jointly accepted P95, conventional / learned |
-|---|---:|---:|---:|---:|
-| 002 | 559 | 0.77 / 4.59 mm | 0.71 / 2.49 mm | 4.59 / 2.65 mm (469 frames) |
-| 004 | 558 | 0.66 / 4.45 mm | 0.62 / 2.40 mm | 4.45 / 2.40 mm (467 frames) |
-
-This is a comparison of whole tracking profiles. They differ in reference
-pair count (one versus 25), matching strategy, and keyframe behavior. The
-joint subset controls for accepted-frame membership and remains conditional
-on both profiles accepting an estimate. To reproduce the archived joint
-summary, restrict the score report's `per_frame` arrays to its shared
-post-reference frames, intersect the two profiles' `valid` masks,
-then recompute the worst-of-two 3D error from `targets_mm` and
-`true_targets_mm` before taking each P95.
-
-[Rotation with simulator frames](../README.md#experimental-results) · [Trajectory plot PNG](../assets/figures/rotation.png) · [Trajectory plot SVG](../assets/figures/rotation.svg)
-
-The scorer selects two visible mesh vertices and aligns the recorded body pose
-with image time. Silhouette agreement supports the extrinsic xyz convention
-and the recorded body pivot. Run 004 uses run 002's camera world pose. This
-illustrative run 002 window covers frames **468–583**, all accepted by both
-profiles. Both pose series propagate the same simulator-truth anchors. Final-hold
-median truth displacement in camera y was **+0.04 mm** and **−10.37 mm**. The
-three-dimensional worst-target P95 in this selected window was **0.727 mm**
-learned and **4.592 mm** conventional. The plot shows only the vertical component. The full-run figure includes the
-availability effects of clipping and outages.
+The results cover physical phantom tracking, simulator and synthetic ground truth, and numerical feedback control. [Machine-readable results](../evaluation/results.json) record the metric definitions and denominators. For setup and the calibrated example, see [Usage](usage.md).
 
 ## Phantom tracking and perception timing
 
@@ -105,6 +37,70 @@ Neither includes physical robot response. A separate reported recorded RGB-D
 ROS run (443 poses, 7.9 Hz, 115 ms median) lacks a matched timing artifact and
 was excluded from the figure.
 
+### Physical examples and failure modes
+
+| Stereo excerpt | Capture time | What is visible |
+| --- | ---: | --- |
+| Rotation | 12–18 s | The same rigid motion produces distinct target displacements. |
+| Motion in depth | 20–25 s | Apparent scale changes as the phantom moves in depth. |
+| Lateral motion with instruments | 9.5–14.5 s | Instrument tips obscure parts of the phantom. |
+
+![Tracked phantom before and after translation, rotation, and motion with instruments](../assets/research/physical-tracking.jpg)
+
+The montage shows estimated motion in rectified image pixels. In the [README animation](../README.md#real-time-tissue-tracking-and-motion-compensation), the two curves show Euclidean 3D displacement from the reference anchors. The camera overlay and surface use the latest valid saved pose for that frame. The oblique view stays fixed and omits extreme depths and cells without support. Rejected or expired poses clear the overlays. T1 and T2 keep their identities within each cut. The depth and instrument cuts use provisional calibration.
+
+![Recorded RealSense reference with RGB-aligned depth support in green](../assets/research/rgbd-reference.jpg)
+
+This recording shows aligned depth support on the phantom. It is a different session from the live timing measurements above. The camera's factory calibration assignment was not independently confirmed for this recording.
+
+![During fast axial motion, an accepted pose can diverge from the visible phantom contour](../assets/research/physical-fast-depth.jpg)
+
+The green outline in this case is visibly wrong despite pose acceptance. PSM1 and PSM2 are the replay's labels for two tracked phantom points.
+
+## AMBF ground-truth scoring
+
+![Conventional and learned AMBF tracking profiles compared by P95 and shared-window availability](../assets/figures/ambf.png)
+
+The shared score set starts after the latest reference across variants and
+excludes unrecorded pairs. A missing valid pose on an included frame counts
+against availability. To isolate pose error, the scorer applies each accepted
+estimated pose to two reference vertices from the simulator's mesh. It compares
+those propagated points with their true 3D positions in rectified left-camera
+coordinates and takes the larger of the two Euclidean errors per frame. This
+metric excludes error from reconstructing or lifting the reference targets.
+Each profile's median and P95 use its own accepted frames. Conventional availability
+on run 002 was **87.7%** on the shared set and **88.2%** on its own replay set.
+
+| Run | Shared frames | Conventional median / P95 | Learned median / P95 | Jointly accepted P95, conventional / learned |
+|---|---:|---:|---:|---:|
+| 002 | 559 | 0.77 / 4.59 mm | 0.71 / 2.49 mm | 4.59 / 2.65 mm (469 frames) |
+| 004 | 558 | 0.66 / 4.45 mm | 0.62 / 2.40 mm | 4.45 / 2.40 mm (467 frames) |
+
+This is a comparison of whole tracking profiles. They differ in reference
+pair count (one versus 25), matching strategy, and keyframe behavior. The
+joint subset controls for accepted-frame membership and remains conditional
+on both profiles accepting an estimate. To reproduce the archived joint
+summary, restrict the score report's `per_frame` arrays to its shared
+post-reference frames, intersect the two profiles' `valid` masks,
+then recompute the worst-of-two 3D error from `targets_mm` and
+`true_targets_mm` before taking each P95.
+
+[Rotation with simulator frames](../README.md#results) · [Vector trajectory plot](../assets/figures/rotation.svg)
+
+The scorer selects two visible mesh vertices and aligns the recorded body pose
+with image time. Silhouette agreement supports the extrinsic xyz convention
+and the recorded body pivot. Run 004 uses run 002's camera world pose. This
+illustrative run 002 window covers frames **468–583**, all accepted by both
+profiles. Both pose series propagate the same simulator-truth anchors. Final-hold
+median truth displacement in camera y was **+0.04 mm** and **−10.37 mm**. The
+three-dimensional worst-target P95 in this selected window was **0.727 mm**
+learned and **4.592 mm** conventional. The plot shows only the vertical component. The full-run figure includes the
+availability effects of clipping and outages.
+
+![AMBF run 004 shows an accepted estimate, a rejected pose during clipping and recovery on the same reference](../assets/research/ambf-interruption.jpg)
+
+When the phantom clips out of view, run 004 shows a rejected pose and no published target estimate. The availability denominator still includes these frames.
+
 ## Motion compensation and physical integration
 
 ![Synthetic following RMS and archived replay fault and FOLLOW occupancy comparisons](../assets/figures/controller.png)
@@ -126,10 +122,67 @@ The separate simulator-derived run 003 proxy gave **0.64 → 0.46 mm** at the
 same caps under ideal tracking, translation only and an assumed 100 ms delay.
 These are offline or simulated execution results.
 
-The physical KUKA demonstration used operator-triggered, discrete movements
-of the bare end effector after phantom displacement. As-run execution and
-calibration provenance remain unresolved. Neither independent physical
-positioning accuracy nor continuous autonomous compensation was established.
+In the physical demonstration, the operator used live perception to trigger the bare KUKA end effector to reposition after moving the phantom. The exact executor and calibration artifact from that session were unavailable for independent replay. The physical test and the simulated feedback scores are separate results.
+
+## Synthetic geometry and recovery
+
+![Generated stereo plane with metric reference and estimated target paths](../assets/figures/synthetic-geometry.png)
+
+The deterministic plane fixture provides known stereo homographies, baseline,
+depth and motion. Five still pairs build the original reference. The
+conventional CPU profile accepts **13/16** pose attempts, rejects the three
+blank frames (12–14), and resumes on frame 15 without changing reference.
+The **0.132 mm** P95 is the 95th percentile over accepted target errors
+conditional on the estimated reference anchors.
+
+The independent ray-cast benchmark uses separately specified surface geometry
+and camera motion. Target-displacement P95 was **0.036 mm** for translation,
+**0.090 mm** for rotation, and **0.059 mm** for combined motion. These values
+were recomputed from saved poses. They quantify error against synthetic truth.
+
+### Companion sample trajectory
+
+![Estimated 3D displacement magnitudes over the calibrated 280-pair stereo sample](../assets/research/sample-trajectories.png)
+
+These curves come from the accepted poses included with the [companion sample](usage.md#calibrated-stereo-sample). The early still interval initializes the reference. Both trajectories show displacement from their own original anchors.
+
+## Geometry and feedback conventions
+
+### Metric reference
+
+Stereo uses left/right calibration with metre-valued extrinsics. Rectification aligns corresponding rows, and disparity with the calibrated reprojection matrix $Q$ yields points in the rectified left optical frame. Runtime capture requires a still window. The first image provides the reference appearance and mask, while the averaged pairs support sparse subpixel disparity and reference surface fitting. Depth holes remain invalid where the surface has insufficient support. The included phantom mask uses a calibrated colour range and connected-component filtering. A different surface or lighting setup needs separately validated segmentation.
+
+RGB-D starts from colour camera intrinsics and native depth. Depth in another camera grid is transformed to colour coordinates with calibrated extrinsics and occlusion-aware projection. Stillness, coverage, uncertainty, depth range, and temporal consistency determine reference acceptance. The organized array stores one XYZ value per raw colour pixel. The runtime checks calibration identity and reprojection before using it and keeps the source calibration attached to the reference.
+
+The [stereo depth map and 3D surface](../assets/research/metric-reconstruction.png) use 25 still pairs from the physical rotation sequence. Unsupported depths are blank. The depth color range is clipped at robust percentiles for display and the calibration is provisional.
+
+### Correspondence and rigid pose
+
+The reference stores appearance features and their metric 3D samples. At a pose update, ALIKED supplies local features and LightGlue matches the current view to the fixed reference. Optical-flow tracks reuse 3D reference identities. The shared solver balances the spatial distribution of correspondences and fits $T_{\mathrm{now}\leftarrow\mathrm{ref}} = [R,t]$ using robust PnP. Inliers, spread, pose plausibility, and conditional target uncertainty inform acceptance. The conditional estimate uses distinct landmarks and groups correlated reference-depth errors by their current-image cells as a spatial approximation. It assumes calibration and a reference noise model, so it is a pose acceptance diagnostic. Loss can produce invalid frames while the original reference remains available for recovery. The conventional profile uses classical reference matching, flow and the configured keyframe policy.
+
+![Metric reference in millimetres and corresponding numbered ALIKED features in the saved reference and current images](../assets/research/learned-geometry.jpg)
+
+The 227 plotted matches from physical stereo frame 995 have valid reference depth and an observed position within 2 px of the projection under the saved pose. Numbered points identify the same landmarks in both images. The green outline shows the pose-propagated reference, and the white dashed outline shows its original position. The 2 px screen applies to this visualization. The estimator uses its own robust inlier and acceptance checks. The stereo depth scale is provisional.
+
+Each target remains attached to its reference coordinate $p_i$. Its current position is $Rp_i+t$, and its displacement is $Rp_i+t-p_i$. Translation alone cannot represent target motion during rotation. The bridge converts stereo estimates back to the original left optical axes via $R_1^\mathsf{T}$, or keeps monocular optical axes for RGB-D. It carries acquisition time, reference/arming identity, validity, and positions in metres. Calibration changes and reference resets require target re-establishment. Configured target pixels use the full-resolution rectified image. The runtime checks those bounds, applies the half-pixel scale conversion and requires valid depth within six working-image pixels.
+
+### Compensation
+
+For target $p_C$, the registered base-frame point is $p_B = T_{B\leftarrow C}p_C$ in homogeneous coordinates. At initialization the controller stores the offset $d = x_{\mathrm{tool},B,0} - p_{B,0}$. The desired tool position is $x_d(t_j)=p_B(t_j)+d$.
+
+During uninterrupted FOLLOW, [`Supervisor.step`](../src/liver_tracking/control/core.py) updates the previous commanded Cartesian setpoint $s_{j-1}$. On the first FOLLOW tick, including after recovery, it starts from the measured tool position. For $e_j=x_d(t_j)-s_{j-1}$ with $\lVert e_j\rVert>0$, the candidate is
+
+$$
+\tilde{s}_j = s_{j-1}+\alpha_j e_j,\qquad
+\alpha_j=\min\left(K_p\Delta t,\frac{v_{\max}\Delta t}{\lVert e_j\rVert},
+\frac{s_{\max}}{\lVert e_j\rVert},1\right).
+$$
+
+The gain, speed and step limits bound the increment, and the final term prevents overshoot along the update direction. Zero error gives a zero increment. The command is the projection of $\tilde{s}_j$ onto the permitted lead ball centered at the measured tool. If the previous setpoint falls outside that ball beyond numerical tolerance, the supervisor enters HOLD and issues no setpoint. While the previous setpoint is inside the ball, projection cannot increase the step from it. The tool, target and desired position also pass workspace checks.
+
+HOLD clears the previous setpoint. Invalid or stale input also clears the recovery window. Recovery requires distinct, sufficiently stable valid target observations, and stabilized mode continues checking their spread during FOLLOW. Identity changes and other latched FAULTs require intervention. These rules describe the controller evaluated in numerical trials. Continuous physical following remains unverified.
+
+ROS transports observations and feedback. See the [platform interfaces](usage.md#calibration-and-platform-interfaces) for registration and execution boundaries.
 
 ## Reproduction
 
@@ -144,50 +197,15 @@ python -m evaluation.perception.analytic --out outputs/analytic.json
 ```
 
 Open `outputs/demo/tracking.png` for the reference, two targets, blank input
-and same-reference recovery. [Preview the generated contact sheet](../assets/demo/synthetic-demo.jpg).
+and same-reference recovery.
 `events.jsonl` contains the acquisition stamps,
 pose validity and target coordinates. The analytic report adds known motion,
 metric errors and reference depth. Both workflows run without private data,
 model weights, ROS or a simulator.
 
-### Stereo and RGB-D replay
+### Other recordings
 
-```sh
-liver-track stereo --recording inputs/stereo --calibration inputs/stereo-calibration.yaml \
-  --tracking-config inputs/stereo-tracking.yaml --rigid-config configs/tracking/conventional.yaml \
-  --start 20 --stop 280 --out-dir outputs/stereo
-
-liver-rgbd evaluate --recording inputs/rgbd --streams inputs/rgbd-streams.yaml \
-  --tracking-config inputs/rgbd-tracking.yaml --rigid-config configs/tracking/conventional.yaml \
-  --start 10 --out-dir outputs/rgbd
-```
-
-Stereo recordings use `stereo_left.mp4`, `stereo_right.mp4`, and `kinematics.csv` with acquisition `timestamp_ms`. The calibration determines stream order, resolution, extrinsics and rectification. Supply tracking settings for disparity and masking, and optional target pixels. Stereo output includes `summary.json`, `events.jsonl`, and per-reference NPZ geometry.
-
-RGB-D recordings use timestamp-named images in `rgb/` and `depth/`. The [stream template](../configs/sensors/rgbd-streams.example.yaml) captures intrinsics, aligned status, native depth scale and depth-to-colour transform. The captured NPZ stores the colour image, organized metric XYZ, frame, stamp and calibration ID. `reference_capture.json`, `summary.json` and `poses.csv` expose the capture decision and trajectory. Learned replays use `configs/tracking/learned.yaml` and the optional CUDA environment.
-
-### Learned stereo
-
-For the archived physical window, follow the [sample instructions](../examples/phantom-stereo/README.md). For another recording, follow the [pinned CUDA setup](installation.md#learned-environment), then
-supply calibrated stereo frames and a tracking YAML based on the
-[endoscope template](../configs/sensors/endoscope.example.yaml). Preserve the
-recording's left/right assignment and choose a still starting window. The
-flagship profile builds its reference from 25 pairs and uses ALIKED and
-LightGlue matches at each pose update with reference-anchored optical flow.
-
-```sh
-liver-track stereo --recording inputs/stereo --calibration inputs/stereo-calibration.yaml \
-  --tracking-config inputs/stereo-tracking.yaml --rigid-config configs/tracking/learned.yaml \
-  --start 20 --stop 280 --out-dir outputs/learned
-```
-
-The frame range is an example. Set it for your recording. The command writes
-`events.jsonl` (attempts, validity, transforms, targets and diagnostics),
-`summary.json` (counts and reference IDs), and `reference-*.npz`
-(organized reference geometry). If reference initialization fails, inspect the
-reasons in the event log and check calibration and stillness. For missing
-models or unavailable CUDA, verify the Python environment and checkpoint cache.
-The [companion archive](../examples/phantom-stereo/README.md) contains the calibrated physical sample and archived estimates for rendering. A fresh learned CUDA replay remains pending.
+The [usage guide](usage.md#other-stereo-and-rgb-d-recordings) provides stereo and RGB-D replay commands. The [companion sample](usage.md#calibrated-stereo-sample) includes outputs for the 280-pair physical sequence and a CPU renderer for inspecting them.
 
 ### AMBF scoring
 
@@ -214,8 +232,7 @@ python -m evaluation.perception.synthetic_score inputs/trusted-raycast-run.pkl \
   --out outputs/raycast.json
 ```
 
-The [generated reconstruction and target paths](method.md#metric-reference)
-and the synthetic hero can be rebuilt from the installed demo's event log:
+The synthetic geometry plot and recovery animation can be rebuilt from the installed demo's event log:
 
 ```sh
 python -m evaluation.perception.portfolio_figures --events outputs/demo/events.jsonl \
@@ -245,4 +262,4 @@ python -m evaluation.controller.replay_diagnostics --demo dropout --policy settl
 python -m evaluation.controller.controller_harness --messages inputs/targets.jsonl --out outputs/controller-replay
 ```
 
-The original scene experiment expects `config/controller.json`, `motions.csv`, `motions_slow.csv`, `Liver/liver.yaml`, and `Liver/high_res/Liver_scaled_from_mesh_0000.obj` under `--inputs`. The corresponding controller config and motion CSVs are in `configs/control/` and `evaluation/controller/`. Supply the matching external scene YAML and mesh. The run manifest fingerprints both the input files and the controller source. The runners emit summary and per-tick CSVs and plot the trials when supported. The generated dropout case needs only the repository. The recorded target log uses `{recv_s, topic, data}` JSONL, where `data` is the serialized `liver_target/v1` message. It includes metre coordinates, frame, acquisition stamp, identity, sequence, confidence and validity. The MED14 preview consumes `kuka_med_state/v1` with measured flange pose, joint positions, source stamps and independently supplied cell checks. No evaluation driver publishes motion commands.
+The original scene experiment expects `config/controller.json`, `motions.csv`, `motions_slow.csv`, `Liver/liver.yaml`, and `Liver/high_res/Liver_scaled_from_mesh_0000.obj` under `--inputs`. The corresponding controller config and motion CSVs are in `configs/control/` and `evaluation/controller/`. Supply the matching external scene YAML and mesh. The run manifest fingerprints both the input files and the controller source. To run the scene-backed tests, set `LIVER_CONTROLLER_INPUTS=inputs/controller-scene` and run `python -m pytest evaluation/controller/tests`. The runners emit summary and per-tick CSVs and plot the trials when supported. The generated dropout case needs only the repository. The recorded target log uses `{recv_s, topic, data}` JSONL, where `data` is the serialized `liver_target/v1` message. It includes metre coordinates, frame, acquisition stamp, identity, sequence, confidence and validity. The MED14 preview consumes `kuka_med_state/v1` with measured flange pose, joint positions, source stamps and independently supplied cell checks. No evaluation driver publishes motion commands.

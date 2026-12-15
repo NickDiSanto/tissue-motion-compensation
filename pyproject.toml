@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "liver-tracking"
 version = "0.1.0.dev0"
-description = "Metric anatomical tracking with learned visual correspondence, rigid pose estimation, and bounded robotic feedback"
+description = "Real-time 3D tissue tracking and motion compensation for surgical robotics"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [

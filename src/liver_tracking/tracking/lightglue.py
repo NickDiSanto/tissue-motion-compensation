@@ -52,7 +52,7 @@ class _FeatureView:
 class AlikedLightGlue:
     """ALIKED keypoints + LightGlue (github.com/cvg/LightGlue; ALIKED BSD-3, LightGlue Apache-2.0).
     Weights must already be in ``$TORCH_HOME/hub/checkpoints`` (``allow_download`` False: never
-    fetched here; see docs/installation.md for the local model files)."""
+    fetched here; see docs/usage.md for the local model files)."""
 
     name = "aliked+lightglue"
 
@@ -70,7 +70,7 @@ class AlikedLightGlue:
         import torch
         from lightglue import ALIKED, LightGlue
         if device.startswith("cuda") and not torch.cuda.is_available():
-            raise RuntimeError(f"learned profile requests {device!r}, but this PyTorch interpreter cannot access CUDA; see docs/installation.md")
+            raise RuntimeError(f"learned profile requests {device!r}, but this PyTorch interpreter cannot access CUDA; see docs/usage.md")
         self.torch, self.dev = torch, device
         self.ex = ALIKED(max_num_keypoints=max_keypoints, detection_threshold=detection_threshold).eval().to(device)
         self.lg = LightGlue(features="aliked").eval().to(device)

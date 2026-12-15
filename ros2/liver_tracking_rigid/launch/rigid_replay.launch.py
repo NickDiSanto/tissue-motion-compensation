@@ -3,7 +3,7 @@
 Supply tracking_config with the recording and calibration, and choose start_frame
 at the start of a still interval. The default profile is conventional. The
 primary learned profile requires learned:=true and
-rigid_config:=configs/tracking/learned.yaml. See docs/platforms.md for the learned
+rigid_config:=configs/tracking/learned.yaml. See docs/usage.md for the learned
 interpreter and weights. The optional fault injector can interrupt recorded input.
 """
 
